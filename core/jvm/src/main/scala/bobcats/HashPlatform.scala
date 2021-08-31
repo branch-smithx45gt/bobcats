@@ -23,9 +23,9 @@ import java.security.MessageDigest
 private[bobcats] trait HashCompanionPlatform {
   implicit def forApplicativeThrow[F[_]](implicit F: ApplicativeThrow[F]): Hash[F] =
     new Hash[F] {
-      override def digest(algorithm: String, data: ByteVector): F[ByteVector] =
+      override def digest(algorithm: HashAlgorithm, data: ByteVector): F[ByteVector] =
         F.catchNonFatal {
-          val hash = MessageDigest.getInstance(algorithm)
+          val hash = MessageDigest.getInstance(algorithm.toStringJava)
           hash.update(data.toByteBuffer)
           ByteVector.view(hash.digest())
         }
