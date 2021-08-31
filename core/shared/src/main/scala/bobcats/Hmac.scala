@@ -18,11 +18,13 @@ package bobcats
 
 import scodec.bits.ByteVector
 
-trait Hmac[F[_]] extends HmacPlatform[F] {
+sealed trait Hmac[F[_]] extends HmacPlatform[F] {
   def digest(key: SecretKey[HmacAlgorithm], data: ByteVector): F[ByteVector]
   def generateKey[A <: HmacAlgorithm](algorithm: A): F[SecretKey[A]]
   def importKey[A <: HmacAlgorithm](key: ByteVector, algorithm: A): F[SecretKey[A]]
 }
+
+private[bobcats] trait UnsealedHmac[F[_]] extends Hmac[F]
 
 object Hmac extends HmacCompanionPlatform {
 
