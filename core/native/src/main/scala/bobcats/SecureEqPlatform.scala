@@ -20,6 +20,19 @@ import scodec.bits.ByteVector
 
 private[bobcats] trait SecureEqCompanionPlatform { this: SecureEq.type =>
 
-  implicit val secureEqForByteVector: SecureEq[ByteVector] = new ByteVectorSecureEq
+  implicit val secureEqForByteVector: SecureEq[ByteVector] =
+    new SecureEq[ByteVector] {
+
+      import scala.scalanative.unsafe._
+      import scala.scalanative.unsigned._
+      import openssl.crypto._
+
+      override def eqv(x: ByteVector, y: ByteVector): Boolean = {
+        Zone { implicit z =>
+          val len = x.length
+          len == y.length && CRYPTO_memcmp(x.toPtr, y.toPtr, len.toULong) == 0
+        }
+      }
+    }
 
 }
