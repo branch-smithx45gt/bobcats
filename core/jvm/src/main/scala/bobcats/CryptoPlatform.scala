@@ -16,12 +16,18 @@
 
 package bobcats
 
-import cats.effect.kernel.Async
+import cats.effect.kernel.{Async, Sync}
 
 private[bobcats] trait CryptoCompanionPlatform {
-  def forAsync[F[_]: Async]: Crypto[F] =
+
+  def forSync[F[_]](implicit F: Sync[F]): F[Crypto[F]] = F.delay {
+    val providers = Providers.get()
     new UnsealedCrypto[F] {
-      override def hash: Hash[F] = Hash.forAsync[F]
-      override def hmac: Hmac[F] = Hmac[F]
+      override def hash: Hash[F] = Hash.forProviders(providers)
+      override def hmac: Hmac[F] = ???
     }
+  }
+
+  def forAsync[F[_]: Async]: F[Crypto[F]] = forSync
+
 }
