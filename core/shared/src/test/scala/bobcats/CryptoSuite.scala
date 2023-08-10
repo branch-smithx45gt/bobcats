@@ -19,16 +19,17 @@ package bobcats
 import cats.effect.IO
 import munit.CatsEffectSuite
 
-trait CryptoSuite extends CatsEffectSuite {
+abstract class CryptoSuite extends CatsEffectSuite {
 
   private val cryptoFixture = ResourceSuiteLocalFixture(
     "crypto",
-    Crypto.forAsyncResource[IO]
+    Crypto.forAsync[IO]
   )
 
   override def munitFixtures = List(cryptoFixture)
 
-  implicit def crypto: Crypto[IO] = cryptoFixture()
-  implicit def hash: Hash[IO] = crypto.hash
+  implicit protected def crypto: Crypto[IO] = cryptoFixture()
+  implicit protected def hash: Hash[IO] = crypto.hash
+  implicit protected def hmac: Hmac[IO] = crypto.hmac
 
 }
